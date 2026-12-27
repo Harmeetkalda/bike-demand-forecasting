@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bike demand | Forecast review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1000px;padding:5vw;background:#f5f5ef;color:#163533;font:16px/1.5 system-ui}header,nav,footer,.metrics{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{font-size:13px;font-weight:700;letter-spacing:1px;border-bottom:1px solid #b6c7bc;padding-bottom:18px}
+h1{font:normal clamp(36px,5vw,58px)/1.08 Georgia;margin:36px 0 10px}p{max-width:680px}select{padding:9px 16px;border:1px solid #96aaa0;background:white;border-radius:6px;color:inherit;font:inherit}
+.metrics{padding:24px;background:#143a38;color:white;border-radius:12px;margin:24px 0}b{font-size:clamp(26px,4vw,40px);display:block;line-height:1.25;font-weight:550}.metrics div:first-child b{color:#88e7bd}small,footer{font-size:14px}article{background:white;border-radius:12px;padding:3%}h2{margin:0;font-size:20px}svg{width:100%;display:block}summary{cursor:pointer}table{width:100%;text-align:right;font-size:14px;border-collapse:collapse}td,th{padding:5px;border-bottom:1px solid #dee6df}footer{margin-top:24px}a{color:inherit}
+</style>
+<header>CAPITAL BIKESHARE <span>FORECAST REVIEW</span></header>
+<h1>How many bikes will riders rent tomorrow?</h1>
+<p>Compare hourly forecasts from a gradient boosting model with a simple rule that repeats demand from the same hour last week.</p>
+<nav><label for="period">Evaluation window</label><select id="period"></select></nav>
+<section class="metrics" aria-live="polite"><div><b id="gain"></b>Change in error</div><div><b id="model"></b>Model MAE</div><div><b id="baseline"></b>Baseline MAE</div></section>
+<article><h2>Average rentals by hour</h2>
+<p><span>● Observed</span> &nbsp; <span style="color:#007768">◆ Model</span> &nbsp; <span style="color:#a24a13">┄ Last week</span></p>
+<svg viewBox="0 0 660 280" role="img" aria-label="Hourly mean rentals and forecasts. Values are in the table below."></svg>
+<details><summary>View the hourly figures</summary><table><thead><tr><th>Hour</th><th>Observed</th><th>Model</th><th>Last week</th></tr></thead><tbody></tbody></table></details></article>
+<p id="notes"></p><small>MAE is the mean absolute error in rentals per observed hour. The chart averages across days, so opposite errors can cancel out visually. Missing hours are excluded. Day numbers refer to the source dataset.</small>
+<footer>Harmeetsingh Kalda <a href="https://islp.readthedocs.io/en/stable/datasets/Bikeshare.html">ISLP Bikeshare data</a></footer>
+<script>
+const data={"All 112 days": {"count": 2682, "days": 112, "wins": 75, "mae": {"model": 36.40501496539442, "baseline": 51.774297787720606}, "hourly": [[43.38, 50.29, 45.45], [27.2, 31.85, 28.63], [19.49, 22.82, 20.95], [10.29, 13.47, 10.97], [5.72, 7.11, 5.81], [16.76, 18.71, 17.13], [63.8, 70.1, 64.86], [176.39, 197.5, 178.49], [280.88, 295.02, 286.21], [178.52, 187.3, 181.16], [143.3, 159.41, 147.77], [170.71, 185.99, 174.71], [207.53, 223.97, 212.24], [205.03, 221.73, 208.75], [198.1, 217.58, 201.08], [205.72, 223.02, 210.52], [256.71, 279.4, 262.89], [366.43, 391.02, 375.6], [326.27, 364.67, 335.52], [230.14, 259.68, 239.65], [164.05, 185.72, 169.64], [129.04, 151.37, 133.72], [100.24, 114.76, 104.26], [67.39, 81.41, 69.71]]}, "Days 254\u2013281": {"count": 671, "days": 28, "wins": 21, "mae": {"model": 35.212669559614106, "baseline": 59.12593144560358}, "hourly": [[57.04, 58.96, 58.61], [32.82, 35.45, 36.3], [25.29, 28.62, 29.04], [13.93, 16.14, 15.37], [6.68, 6.85, 6.18], [21.39, 20.37, 19.21], [84.68, 79.35, 74.64], [225.93, 221.42, 196.04], [309.5, 317.33, 280.39], [184.82, 189.34, 177.25], [163.21, 172.47, 158.82], [201.32, 201.96, 193.86], [234.89, 240.37, 223.11], [229.64, 236.47, 217.75], [215.18, 234.27, 205.5], [233.46, 240.79, 232.82], [307.68, 305.91, 291.07], [472.96, 453.36, 429.46], [433.61, 438.05, 392.96], [319.04, 319.38, 306.36], [215.75, 224.78, 203.5], [172.89, 190.67, 165.75], [132.75, 144.02, 128.14], [88.96, 99.76, 86.25]]}, "Days 282\u2013309": {"count": 671, "days": 28, "wins": 17, "mae": {"model": 38.3788139079638, "baseline": 53.88474913065077}, "hourly": [[46.14, 57.72, 49.21], [28.54, 34.72, 28.32], [17.32, 24.44, 17.07], [11.0, 15.16, 11.36], [6.57, 7.7, 6.54], [16.93, 20.04, 17.86], [64.57, 77.59, 67.86], [179.32, 211.31, 185.75], [291.79, 303.39, 293.79], [191.39, 197.72, 190.43], [161.5, 184.24, 169.57], [184.82, 211.92, 196.75], [228.61, 241.48, 235.43], [220.71, 237.92, 229.86], [218.75, 230.62, 224.57], [224.96, 238.77, 227.18], [295.57, 319.71, 301.29], [437.71, 447.88, 447.0], [372.43, 427.03, 388.39], [243.07, 289.42, 258.89], [177.71, 203.54, 186.36], [136.57, 170.41, 146.07], [111.61, 128.71, 117.82], [73.96, 91.02, 77.82]]}, "Days 310\u2013337": {"count": 671, "days": 28, "wins": 20, "mae": {"model": 34.63283202848727, "baseline": 46.81818181818182}, "hourly": [[36.36, 43.97, 36.43], [26.07, 30.61, 25.82], [18.33, 18.17, 18.11], [8.21, 11.53, 9.04], [5.36, 7.08, 5.96], [15.79, 17.55, 15.21], [60.18, 65.81, 59.07], [167.86, 193.62, 163.96], [278.29, 286.01, 273.39], [170.96, 185.2, 173.07], [135.64, 152.5, 142.32], [164.82, 179.08, 169.14], [205.82, 226.35, 215.64], [205.39, 224.87, 214.18], [202.86, 225.58, 211.25], [204.54, 226.06, 212.96], [237.43, 277.34, 248.21], [308.32, 381.44, 331.0], [272.39, 330.52, 283.54], [196.21, 232.31, 197.57], [149.0, 168.75, 149.43], [116.46, 131.97, 116.07], [86.61, 98.01, 87.14], [58.04, 73.68, 59.93]]}, "Days 338\u2013365": {"count": 669, "days": 28, "wins": 17, "mae": {"model": 37.39870618733647, "baseline": 47.25485799701046}, "hourly": [[33.96, 40.51, 37.54], [21.36, 26.64, 24.07], [16.96, 19.88, 19.48], [8.11, 11.12, 8.19], [4.15, 6.78, 4.46], [12.93, 16.9, 16.25], [45.79, 57.64, 57.86], [132.46, 163.63, 168.21], [243.96, 273.36, 297.29], [166.89, 176.94, 183.89], [112.86, 128.41, 120.36], [131.89, 151.01, 139.07], [160.79, 187.65, 174.79], [164.36, 187.66, 173.21], [155.61, 179.83, 163.0], [159.93, 186.45, 169.11], [186.18, 214.63, 211.0], [246.71, 281.4, 294.93], [226.64, 263.1, 277.18], [162.25, 197.61, 195.79], [113.75, 145.8, 139.29], [90.21, 112.43, 107.0], [70.0, 88.29, 83.93], [48.61, 61.17, 54.86]]}},get=id=>document.getElementById(id),picker=get('period');
+Object.keys(data).forEach(name=>picker.add(new Option(name,name)));
+function draw(){
+ const d=data[picker.value], a=d.hourly, change=100*(d.mae.model/d.mae.baseline-1);
+ get('gain').textContent=change.toFixed(1)+'%';
+ for(const k of ['model','baseline'])get(k).textContent=d.mae[k].toFixed(2);
+ get('notes').textContent='The model had lower daily mean absolute error on '+d.wins+' of '+d.days+' days. The comparison covers '+d.count.toLocaleString('en-GB')+' observed hours.';
+ const top=Math.ceil(Math.max(...a.flat())/100)*100,x=i=>56+25*i,y=v=>235-210*v/top;
+ let s='';
+ for(let j=0;j<=4;j++){
+ const v=j*top/4;
+ s+='<path stroke="#dce4de" d="M52 '+y(v)+' H635"/><text x="44" text-anchor="end" y="'+(y(v)+6)+'">'+v+'</text>';
+ }
+ for(const h of [0,4,8,12,16,20,23])s+='<text x="'+x(h)+'" text-anchor="middle" y="264">'+h+':00</text>';
+ ['#163533','#007768','#b05a21'].forEach((colour,k)=>{
+ s+='<polyline fill="none" stroke="'+colour+'" stroke-width="3" stroke-dasharray="'+(k===2?'8 5':'none')+'" points="'+a.map((r,i)=>x(i)+','+y(r[k])).join(' ')+'"/>';
+ if(k<2)a.forEach((r,i)=>{s+='<rect x="-3" y="-3" width="6" height="6" rx="'+(k?0:3)+'" fill="'+colour+'" transform="translate('+x(i)+' '+y(r[k])+') rotate(45)"/>'});
+ });
+ document.querySelector('svg').innerHTML=s;
+ document.querySelector('tbody').innerHTML=a.map((r,i)=>'<tr><th>'+i+':00</th>'+r.map(v=>'<td>'+v.toFixed(1)+'</td>').join('')+'</tr>').join('');
+}
+picker.onchange=draw;draw();
+</script></html>

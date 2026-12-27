@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bike demand | Forecast review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1000px;padding:5vw;background:#f5f5ef;color:#163533;font:16px/1.5 system-ui}header,nav,footer,.metrics{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{font-size:13px;font-weight:700;letter-spacing:1px;border-bottom:1px solid #b6c7bc;padding-bottom:18px}
+h1{font:normal clamp(36px,5vw,58px)/1.08 Georgia;margin:36px 0 10px}p{max-width:680px}select{padding:9px 16px;border:1px solid #96aaa0;background:white;border-radius:6px;color:inherit;font:inherit}
+.metrics{padding:24px;background:#143a38;color:white;border-radius:12px;margin:24px 0}b{font-size:clamp(26px,4vw,40px);display:block;line-height:1.25;font-weight:550}.metrics div:first-child b{color:#88e7bd}small,footer{font-size:14px}article{background:white;border-radius:12px;padding:3%}h2{margin:0;font-size:20px}svg{width:100%;display:block}summary{cursor:pointer}table{width:100%;text-align:right;font-size:14px;border-collapse:collapse}td,th{padding:5px;border-bottom:1px solid #dee6df}footer{margin-top:24px}a{color:inherit}
+</style>
+<header>CAPITAL BIKESHARE <span>FORECAST REVIEW</span></header>
+<h1>How many bikes will riders rent tomorrow?</h1>
+<p>Compare hourly forecasts from a gradient boosting model with a simple rule that repeats demand from the same hour last week.</p>
+<nav><label for="period">Evaluation window</label><select id="period"></select></nav>
+<section class="metrics" aria-live="polite"><div><b id="gain"></b>Change in error</div><div><b id="model"></b>Model MAE</div><div><b id="baseline"></b>Baseline MAE</div></section>
+<article><h2>Average rentals by hour</h2>
+<p><span>● Observed</span> &nbsp; <span style="color:#007768">◆ Model</span> &nbsp; <span style="color:#a24a13">┄ Last week</span></p>
+<svg viewBox="0 0 660 280" role="img" aria-label="Hourly mean rentals and forecasts. Values are in the table below."></svg>
+<details><summary>View the hourly figures</summary><table><thead><tr><th>Hour</th><th>Observed</th><th>Model</th><th>Last week</th></tr></thead><tbody></tbody></table></details></article>
+<p id="notes"></p><small>MAE is the mean absolute error in rentals per observed hour. The chart averages across days, so opposite errors can cancel out visually. Missing hours are excluded. Day numbers refer to the source dataset.</small>
+<footer>Harmeetsingh Kalda <a href="https://islp.readthedocs.io/en/stable/datasets/Bikeshare.html">ISLP Bikeshare data</a></footer>
+<script>
+const data=__RESULTS__,get=id=>document.getElementById(id),picker=get('period');
+Object.keys(data).forEach(name=>picker.add(new Option(name,name)));
+function draw(){
+ const d=data[picker.value], a=d.hourly, change=100*(d.mae.model/d.mae.baseline-1);
+ get('gain').textContent=change.toFixed(1)+'%';
+ for(const k of ['model','baseline'])get(k).textContent=d.mae[k].toFixed(2);
+ get('notes').textContent='The model had lower daily mean absolute error on '+d.wins+' of '+d.days+' days. The comparison covers '+d.count.toLocaleString('en-GB')+' observed hours.';
+ const top=Math.ceil(Math.max(...a.flat())/100)*100,x=i=>56+25*i,y=v=>235-210*v/top;
+ let s='';
+ for(let j=0;j<=4;j++){
+ const v=j*top/4;
+ s+='<path stroke="#dce4de" d="M52 '+y(v)+' H635"/><text x="44" text-anchor="end" y="'+(y(v)+6)+'">'+v+'</text>';
+ }
+ for(const h of [0,4,8,12,16,20,23])s+='<text x="'+x(h)+'" text-anchor="middle" y="264">'+h+':00</text>';
+ ['#163533','#007768','#b05a21'].forEach((colour,k)=>{
+ s+='<polyline fill="none" stroke="'+colour+'" stroke-width="3" stroke-dasharray="'+(k===2?'8 5':'none')+'" points="'+a.map((r,i)=>x(i)+','+y(r[k])).join(' ')+'"/>';
+ if(k<2)a.forEach((r,i)=>{s+='<rect x="-3" y="-3" width="6" height="6" rx="'+(k?0:3)+'" fill="'+colour+'" transform="translate('+x(i)+' '+y(r[k])+') rotate(45)"/>'});
+ });
+ document.querySelector('svg').innerHTML=s;
+ document.querySelector('tbody').innerHTML=a.map((r,i)=>'<tr><th>'+i+':00</th>'+r.map(v=>'<td>'+v.toFixed(1)+'</td>').join('')+'</tr>').join('');
+}
+picker.onchange=draw;draw();
+</script></html>
